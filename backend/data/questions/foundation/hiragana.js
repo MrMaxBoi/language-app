@@ -83,81 +83,48 @@ const createKRowQuestion = ({
   commonMistakes,
 });
 
-const placeAnswer = (answer, distractors, answerIndex) => {
-  const options = distractors.slice(0, 3);
-  options.splice(answerIndex % 4, 0, answer);
-  return options;
+// S-row pool, by layer (cognitiveType), built on the Vowels/K-row shape:
+// - recognition: kana <-> sound. Table stakes, kept few. Romaji allowed in this layer only.
+// - production: hear the sound -> pick the kana. Needs `audioText` played by the quiz screen.
+// - connection: a mundane Japanese moment -> the word, or a Japanese sign/menu -> meaning.
+//   No romaji in prompts or options. Uses S-row words taught in the lesson (すし, そら),
+//   taught-kana real words (さけ, おおさか), and えき as a callback to the K-row lesson.
+const S_ROW_LEARNING_OBJECTIVES = {
+  recognition: "Connect each Hiragana S-row character with its sound, including the special shi reading.",
+  production: "Pick the Hiragana S-row kana for a sound you hear.",
+  connection: "Understand an S-row word in an everyday Japanese moment, without romaji.",
 };
 
-const createRowQuestion = ({
+const createSRowQuestion = ({
   id,
+  layer = "recognition",
+  difficulty = "easy",
   questionText,
+  audioText,
   correctAnswer,
   options,
-  conceptId,
-  lessonId,
-  rowName,
+  conceptIds,
   explanation,
+  commonMistakes = ["Confusing characters in the same Hiragana row", "Choosing the matching Katakana character"],
 }) => ({
   _id: id,
   questionText,
   questionType: "multiple_choice",
+  cognitiveType: layer,
+  ...(audioText ? { audioText } : {}),
   options: options.map((text) => ({ text, isCorrect: text === correctAnswer })),
   correctAnswer,
   topic: "kana",
   subtopic: "hiragana recognition",
   skillId: "kana.hiragana",
-  lessonIds: ["lesson-hiragana-recognition", lessonId],
-  conceptIds: [conceptId],
-  difficulty: "easy",
-  tags: ["kana", "hiragana", "foundation", rowName],
+  lessonIds: ["lesson-hiragana-recognition", "foundations-hiragana-s-row"],
+  conceptIds,
+  difficulty,
+  tags: ["kana", "hiragana", "foundation", "s-row", layer],
   explanation,
-  learningObjective: `Recognize the Hiragana ${rowName.toUpperCase()}-row and connect each character with its sound.`,
-  commonMistakes: ["Confusing characters in the same Hiragana row", "Choosing the matching Katakana character"],
+  learningObjective: S_ROW_LEARNING_OBJECTIVES[layer],
+  commonMistakes,
 });
-
-const createRowQuestions = ({ lessonId, rowName, entries }) =>
-  entries.flatMap(({ reading, character }, index) => {
-    const otherCharacters = entries.filter((entry) => entry.character !== character).map((entry) => entry.character);
-    const otherReadings = entries.filter((entry) => entry.reading !== reading).map((entry) => entry.reading);
-    const pair = `${character} = ${reading}`;
-    const otherPairs = otherReadings.map((otherReading) => `${character} = ${otherReading}`);
-    const idPrefix = `q_foundations_hiragana_${rowName}_row_${reading}`;
-    const conceptId = `kana.hiragana.${reading}`;
-
-    return [
-      createRowQuestion({
-        id: `${idPrefix}_character`,
-        questionText: `Which hiragana represents the sound '${reading}'?`,
-        correctAnswer: character,
-        options: placeAnswer(character, otherCharacters, index),
-        conceptId,
-        lessonId,
-        rowName,
-        explanation: `${character} is the Hiragana character for '${reading}'.`,
-      }),
-      createRowQuestion({
-        id: `${idPrefix}_sound`,
-        questionText: `What sound does ${character} represent?`,
-        correctAnswer: reading,
-        options: placeAnswer(reading, otherReadings, index + 1),
-        conceptId,
-        lessonId,
-        rowName,
-        explanation: `${character} represents the sound '${reading}'.`,
-      }),
-      createRowQuestion({
-        id: `${idPrefix}_pair`,
-        questionText: `Which Hiragana and sound pair is correct for ${character}?`,
-        correctAnswer: pair,
-        options: placeAnswer(pair, otherPairs, index + 2),
-        conceptId,
-        lessonId,
-        rowName,
-        explanation: `${character} and '${reading}' are the correct character and sound pair.`,
-      }),
-    ];
-  });
 
 // K-row pool rebuilt to the Question-philosophy standard (replaces the old
 // auto-generated character/sound/pair drills). 5 recognition, 5 production, 5 connection.
@@ -332,17 +299,184 @@ const kRowQuestions = [
   }),
 ];
 
-const sRowQuestions = createRowQuestions({
-  lessonId: "foundations-hiragana-s-row",
-  rowName: "s",
-  entries: [
-    { reading: "sa", character: "さ" },
-    { reading: "shi", character: "し" },
-    { reading: "su", character: "す" },
-    { reading: "se", character: "せ" },
-    { reading: "so", character: "そ" },
-  ],
-});
+// S-row pool rebuilt to the Question-philosophy standard (replaces the old
+// auto-generated character/sound/pair drills). 5 recognition, 5 production, 5 connection.
+// Spread: rec 4e/1m, prod 2e/2m/1h, conn 1e/3m/1h.
+const sRowQuestions = [
+  // Recognition: one per kana, kept few. Romaji allowed here only. 101 is the harder look-alike rung (さ vs き).
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_101",
+    difficulty: "medium",
+    questionText: "Which hiragana represents the sound 'sa'?",
+    correctAnswer: "さ",
+    options: ["き", "さ", "そ", "す"],
+    conceptIds: ["kana.hiragana.sa"],
+    explanation: "さ is 'sa', with one horizontal bar across the stroke. き ('ki') is the classic look-alike — it has two cross bars instead of one.",
+    commonMistakes: ["Confusing さ with き"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_102",
+    difficulty: "easy",
+    questionText: "What sound does し represent?",
+    correctAnswer: "shi",
+    options: ["shi", "si", "su", "sa"],
+    conceptIds: ["kana.hiragana.shi"],
+    explanation: "し is read 'shi', never 'si'. It is the S-row's one special sound.",
+    commonMistakes: ["Reading し as 'si' instead of 'shi'"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_103",
+    difficulty: "easy",
+    questionText: "What sound does す represent?",
+    correctAnswer: "su",
+    options: ["so", "se", "su", "shi"],
+    conceptIds: ["kana.hiragana.su"],
+    explanation: "す is 'su', with its small loop in the middle. Not 'so' — そ zigzags down without a closed loop.",
+    commonMistakes: ["Confusing す with そ"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_104",
+    difficulty: "easy",
+    questionText: "What sound does せ represent?",
+    correctAnswer: "se",
+    options: ["sa", "se", "su", "so"],
+    conceptIds: ["kana.hiragana.se"],
+    explanation: "せ is 'se', built around one wide horizontal bar and two vertical drops. Not 'sa' — さ curves open at the bottom.",
+    commonMistakes: ["Confusing せ with さ"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_105",
+    difficulty: "easy",
+    questionText: "What sound does そ represent?",
+    correctAnswer: "so",
+    options: ["su", "shi", "sa", "so"],
+    conceptIds: ["kana.hiragana.so"],
+    explanation: "そ is 'so', drawn in one flowing zigzag stroke. Not 'su' — す drops straight down into a small loop.",
+    commonMistakes: ["Confusing そ with す"],
+  }),
+
+  // Production: hear the sound, pick the kana. audioText plays. Sound/look-alikes sit together.
+  // 106 easy, 107 easy, 108 medium, 109 medium, 110 hard (ear-only, no situation help).
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_106",
+    layer: "production",
+    difficulty: "easy",
+    questionText: "At the sushi counter, the chef says one sound. Which kana did you hear?",
+    audioText: "さ",
+    correctAnswer: "さ",
+    options: ["さ", "し", "す", "そ"],
+    conceptIds: ["kana.hiragana.sa"],
+    explanation: "You heard さ ('sa'), with an open 'a' vowel. The other three sit well apart by sound, so this is a clean catch-the-sound step.",
+    commonMistakes: ["Over-thinking a sound that stands on its own"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_107",
+    layer: "production",
+    difficulty: "easy",
+    questionText: "Outside the shop, Grandma sounds out one kana slowly. Which one did she say?",
+    audioText: "せ",
+    correctAnswer: "せ",
+    options: ["そ", "せ", "す", "し"],
+    conceptIds: ["kana.hiragana.se"],
+    explanation: "She said せ ('se'), with a flat 'e' vowel. None of the other three share that vowel, so it stands clearly apart.",
+    commonMistakes: ["Confusing せ with そ by ear"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_108",
+    layer: "production",
+    difficulty: "medium",
+    questionText: "At the konbini counter, you catch the first sound of a word. Which kana did you hear?",
+    audioText: "し",
+    correctAnswer: "し",
+    options: ["す", "し", "せ", "さ"],
+    conceptIds: ["kana.hiragana.shi"],
+    explanation: "You heard し ('shi') — softer than 's', like 'she'. す ('su') sits closest beside it in the S-row, so listen for that 'sh' whisper.",
+    commonMistakes: ["Confusing し with す by ear"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_109",
+    layer: "production",
+    difficulty: "medium",
+    questionText: "Across the small wooden counter, Hana repeats one sound back. Which kana was it?",
+    audioText: "す",
+    correctAnswer: "す",
+    options: ["そ", "し", "す", "さ"],
+    conceptIds: ["kana.hiragana.su"],
+    explanation: "You heard す ('su'), with relaxed lips. そ ('so') is the close trap — both are back vowels, easy to mix up at natural speed.",
+    commonMistakes: ["Confusing す with そ by ear"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_110",
+    layer: "production",
+    difficulty: "hard",
+    questionText: "Listen. Which kana is this?",
+    audioText: "そ",
+    correctAnswer: "そ",
+    options: ["す", "せ", "さ", "そ"],
+    conceptIds: ["kana.hiragana.so"],
+    explanation: "そ is 'so', short and rounded. With no scene to lean on and す sitting right beside it, this is ear alone.",
+    commonMistakes: ["Confusing そ with す by ear", "Expecting a situation to narrow it down"],
+  }),
+
+  // Connection: everyday Japanese moments around the counter, izakaya, and neighborhood walk.
+  // No romaji in prompts or options. Every situation and sentence is distinct (no re-skins).
+  // えき is the K-row callback (answer once in 115, tempting option in 111).
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_111",
+    layer: "connection",
+    difficulty: "easy",
+    questionText: "Outside a small counter shop, a wooden sign lists one dish: sushi. Which word is on the sign?",
+    correctAnswer: "すし",
+    options: ["すし", "そら", "えき", "かお"],
+    conceptIds: ["kana.hiragana.su", "kana.hiragana.shi"],
+    explanation: "すし is sushi — す plus し. The other three are familiar words (sky, station, face), so reading both kana points straight to the dish.",
+    commonMistakes: ["Picking a familiar word without reading both kana"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_112",
+    layer: "connection",
+    difficulty: "medium",
+    questionText: "Stepping out of the shop, Hana looks up at the wide evening sky. Which word means sky?",
+    correctAnswer: "そら",
+    options: ["あお", "そら", "うえ", "すし"],
+    conceptIds: ["kana.hiragana.so"],
+    explanation: "そら is sky — starting with そ from the S-row. あお (blue) and うえ (up) tempt because both fit looking at the sky, but neither names the sky itself.",
+    commonMistakes: ["Choosing あお (blue) or うえ (up) because both belong to a sky scene"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_113",
+    layer: "connection",
+    difficulty: "medium",
+    questionText: "At an izakaya counter, a small ceramic bottle on the menu is labelled 「さけ」. What drink is it?",
+    correctAnswer: "sake",
+    options: ["tea", "sake", "water", "soup"],
+    conceptIds: ["kana.hiragana.sa", "kana.hiragana.ke"],
+    explanation: "さけ reads sake — さ from the S-row plus け from the K-row. Sounding out both kana tells you the drink straight from the menu.",
+    commonMistakes: ["Confusing さ with き and misreading the first kana"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_114",
+    layer: "connection",
+    difficulty: "medium",
+    questionText: "On the platform sign, the next stop is written in hiragana as 「おおさか」. Which city is the train heading to?",
+    correctAnswer: "Osaka",
+    options: ["Okayama", "Okinawa", "Osaka", "Sapporo"],
+    conceptIds: ["kana.hiragana.o", "kana.hiragana.sa", "kana.hiragana.ka"],
+    explanation: "おおさか reads Osaka — お twice, then さ (S-row) and か (K-row). Okayama and Okinawa also begin with お, so reading through さ and か confirms the city.",
+    commonMistakes: ["Stopping at the opening お and guessing another O-city"],
+  }),
+  createSRowQuestion({
+    id: "q_foundations_hiragana_s_row_115",
+    layer: "connection",
+    difficulty: "hard",
+    questionText: "Walking back through the neighborhood at dusk, Hana checks the corner map for the station. Which word marks the station?",
+    correctAnswer: "えき",
+    options: ["いえ", "さけ", "すし", "えき"],
+    conceptIds: ["kana.hiragana.e", "kana.hiragana.ki"],
+    explanation: "えき is station — a callback to the K-row lesson. いえ (house) tempts because it shares え and fits a neighborhood map, while さけ uses さ, the look-alike for き.",
+    commonMistakes: ["Choosing いえ (house) because it shares え", "Confusing き with さ in さけ"],
+  }),
+];
 
 const questions = [
   {

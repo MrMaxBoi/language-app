@@ -1,8 +1,8 @@
 ---
 status: current
 owner: question-bank
-last_verified: 2026-12-17
-verified_against: 21ca735 + uncommitted working tree (2026-12-17)
+last_verified: 2026-12-18
+verified_against: antigravity/s-row-question-pool (local source validated 2026-12-18; Atlas not reseeded)
 ---
 
 # Question Bank
@@ -92,15 +92,14 @@ Authoring patterns (from the 2026-11-06 audit/pattern notes):
 - New lesson/spaced-retrieval callbacks are **lesson moments**, not question
   bank items; see `LESSONS_AND_MOMENTS.md`.
 
-## Current pool state (verified 2026-12-17 from source)
+## Current pool state (verified 2026-12-18 from source)
 
 - **406 questions / 39 packs**, `lessonPlacedQuestions: 362`,
   `conceptTaggedQuestions: 60` (validator output).
 - Strand counts: Foundation 60, Grammar 50, Vocabulary 100, Conversation 20,
   Particles 65, Verbs 49, Adjectives 31, Reading 31.
-- Cognitive-type tagging: **30 tagged** (Vowels 5 recognition / 5 production /
-  5 connection; K-row 5/5/5); **376 untagged**, including all 15 S-row
-  questions.
+- Cognitive-type tagging (source): **45 tagged** (Vowels 5 recognition / 5
+  production / 5 connection; K-row 5/5/5; S-row 5/5/5); **361 untagged**.
 - Per-lesson mapping:
   - `foundations-hiragana-vowels`: 15 questions (5/5/5).
   - `foundations-hiragana-k-row`: 15 questions (5/5/5; `q_foundations_hiragana_k_row_101-115`,
@@ -109,16 +108,21 @@ Authoring patterns (from the 2026-11-06 audit/pattern notes):
     115's answer is `あお` as a Vowels callback; old auto-generated K-row drills
     retired; `mock_116` unlinked from K-row and kept on
     `lesson-hiragana-recognition`).
-  - `foundations-hiragana-s-row`: 15 questions, **still the old untagged drill
-    pattern** (all `cognitiveType: none`) — needs rebuilding on the v2 layer
-    pattern (recognition/production/connection + difficulty spread + re-skin
-    check) before it matches Vowels/K-row.
-  - `lesson-hiragana-recognition`: 50 questions (K-row questions dual-linked to
-    it; unchanged net count after replacing 15 drills).
+  - `foundations-hiragana-s-row`: 15 questions (5/5/5; `q_foundations_hiragana_s_row_101-115`,
+    rebuilt 2026-12-18 via `createSRowQuestion` on the v2 layer pattern; 5
+    recognition with romaji only in that layer [4e/1m, `101` `さ` vs `き`
+    look-alike], 5 production with `audioText` [2e/2m/1h], 5 connection [1e/3m/1h,
+    `すし`, `そら`, `さけ`, `おおさか`, plus `115` `えき` K-row callback], no
+    romaji in production/connection; old auto-generated S-row drills retired in
+    source; **not yet seeded to Atlas** — retiring the old S-row drill IDs in
+    Atlas will require `seed:questions:reset` once approved).
+  - `lesson-hiragana-recognition`: 50 questions (K-row and S-row questions
+    dual-linked to it; unchanged net count after replacing 15 drills each).
 - Last recorded Atlas seed (Done log 2026-11-19): 406 documents after
   `seed:questions:reset`; verified read-back of the `あい` fix. **Not re-queried
-  during this doc pass** — run `npm run audit:question-bank` against Atlas to
-  confirm current DB state.
+  or reseeded for the 2026-12-18 S-row rewrite** — Atlas still holds the old
+  untagged S-row drills until `seed:questions:reset` is approved and run. Run
+  `npm run audit:question-bank` against Atlas to confirm DB state.
 - 44 questions have no `lessonIds` (unplaced): historical audit names
   `time.weekdays`, `time.asking_time`, `particles.advanced`,
   `verbs.advanced_forms`, `grammar.comparison_conditionals`,
@@ -161,9 +165,12 @@ npm run migrate:curated-options:dry-run
 
 ## Known question-bank gaps
 
-- S-row pool is old untagged drills (see above).
-- Only 30 of 406 questions carry `cognitiveType`, so adaptive repair-by-layer
-  only has data for Vowels and K-row; the rest of the bank is untagged.
+- S-row v2 pool is rewritten in source (`q_foundations_hiragana_s_row_101-115`),
+  but **Atlas has not been reseeded yet** (old untagged S-row drill IDs remain
+  in Atlas until `seed:questions:reset` is approved and run).
+- Only 45 of 406 source questions carry `cognitiveType` (Vowels, K-row, S-row),
+  so adaptive repair-by-layer only has data for those three lessons; the rest of
+  the bank (361 questions) is untagged.
 - Re-skin pairs remain in frozen Vowels (019/029, 020/030).
 - 44 unplaced questions / six skills awaiting lesson decisions.
 - Local `backend/tests/*.md` reports are snapshots and can lag source changes;

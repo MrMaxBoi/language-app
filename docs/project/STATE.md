@@ -1,8 +1,8 @@
 ---
 status: current
 owner: planning
-last_verified: 2026-12-17
-verified_against: 0653669 (working tree clean, 2026-12-17)
+last_verified: 2026-12-18
+verified_against: antigravity/s-row-question-pool (branched from 2952b97; local validators passed 2026-12-18)
 ---
 
 # Current State
@@ -40,19 +40,22 @@ before treating any count as current.**
   `seed:questions:reset`. Atlas was **not** queried during the 2026-12-17 doc
   verification (no DB calls).
 
-## Verified locally on 2026-12-17
+## Verified locally on 2026-12-18
 
 - `npm run validate:lesson-content` → passed: `contentLessons: 3`,
   `validatedSteps: 59`.
 - `npm run validate:questions` → passed: 406 questions, 39 packs,
   `lessonPlacedQuestions: 362`, `conceptTaggedQuestions: 60`.
+- `npm run seed:questions:dry-run` → passed: `406 questions ready to seed`
+  (reset disabled; Atlas **not** reseeded).
 - Lesson versions/steps: Vowels v10 / 21 steps; K-row v3 / 19 steps; S-row v2 /
   19 steps.
-- Per-lesson question counts: Vowels 15 (5 recognition / 5 production /
-  5 connection), K-row 15 (5/5/5), S-row 15 (**all 15 still untagged
-  `cognitiveType: none` — old drill pattern**), `lesson-hiragana-recognition`
-  50. Cognitive-type totals across the bank: 10 recognition / 10 production /
-  10 connection / 376 none.
+- Per-lesson question counts (source): Vowels 15 (5 recognition / 5 production /
+  5 connection), K-row 15 (5/5/5), S-row 15 (5/5/5 — **rebuilt on v2 pattern in
+  source on `antigravity/s-row-question-pool`; Atlas still holds old drills until
+  approved `seed:questions:reset`**), `lesson-hiragana-recognition` 50.
+  Cognitive-type totals across source bank: 15 recognition / 15 production /
+  15 connection / 361 none.
 
 ## Locked beta scope (2026-11-20, third lesson confirmed 2026-11-27)
 
@@ -91,8 +94,10 @@ Beta-scope guard: "If this is missing, does the beta stop proving the soul?"
   focus→trace per kana, `し` special sound, synthesis `すし`/`そら`, callback
   moment `えき` from K-row, and a **placeholder `すし` moment** whose line is
   explicitly not final (needs whole-app moment restructure + fluent-speaker
-  check). **Never device-tested.** Its question pool is still the old
-  untagged drill pattern (see `QUESTIONS.md` / `KNOWN_ISSUES.md`).
+  check). **Never device-tested.** Its question pool was rewritten on the v2
+  layer pattern in source (`antigravity/s-row-question-pool`, 2026-12-18; 5/5/5
+  layers), pending owner review and Atlas `seed:questions:reset` (see
+  `QUESTIONS.md` / `KNOWN_ISSUES.md`).
 - All 15 kana (vowels + K-row + S-row) have AnimCJK stroke paths in
   `mobile/data/kana-tracing.ts`; `す`'s mirrored half-median was dropped so it
   traces cleanly in 2 strokes.
@@ -102,9 +107,11 @@ Beta-scope guard: "If this is missing, does the beta stop proving the soul?"
 1. **Whole-app component consistency pass** and **whole-app moment restructure**
    — Chan restated these remaining passes on 2026-12-08; S-row's placeholder
    moment is the immediate trigger for the moment restructure. Not yet scheduled.
-2. **S-row question pool** — rewrite on the v2 layer pattern (recognition /
-   production / connection + difficulty spread + re-skin check before seeding);
-   currently old untagged drill questions. Not started.
+2. **S-row question pool** — **rewritten in source** on the v2 layer pattern
+   (`antigravity/s-row-question-pool`, 2026-12-18: 5 recognition / 5 production /
+   5 connection, difficulty spread, re-skin check, validated + seed dry-run
+   passed); **pending owner review and Atlas `seed:questions:reset`** to retire
+   the old drill IDs in Atlas.
 3. **Fluent-speaker check** for new K-row/S-row moment lines, especially the
    placeholder `すし` line.
 4. **Core audio exactness** — decide how long/short vowel length is made exact

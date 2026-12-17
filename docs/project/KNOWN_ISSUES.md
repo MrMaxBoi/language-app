@@ -1,8 +1,8 @@
 ---
 status: current
 owner: migration
-last_verified: 2026-12-17
-verified_against: 0653669 (working tree clean, 2026-12-17)
+last_verified: 2026-12-18
+verified_against: antigravity/s-row-question-pool (2026-12-18)
 ---
 
 # Known Issues, Edge Cases and Gotchas
@@ -76,11 +76,13 @@ or when re-verified.
 
 ## Question bank / data
 
-- **S-row question pool is still the old untagged drill pattern** (15 questions,
-  all `cognitiveType: none`), unlike Vowels and K-row (5 recognition / 5
-  production / 5 connection each). Needs a v2 rebuild + re-skin check.
-- **376 of 406 questions have no `cognitiveType`**, so repair-by-layer has data
-  only for Vowels and K-row.
+- **S-row v2 question pool is not yet seeded to Atlas** (rewritten in source on
+  `antigravity/s-row-question-pool`, 2026-12-18: 15 questions on 5/5/5 layers).
+  Atlas still holds the 15 old untagged S-row drills until `seed:questions:reset`
+  is approved and run (plain upsert would leave the retired IDs live).
+- **361 of 406 source questions have no `cognitiveType`**, so repair-by-layer
+  has source data only for Vowels, K-row, and S-row (and in Atlas only Vowels
+  and K-row until reseeded).
 - **`seed:questions` is upsert-only** — retired IDs stay live. Use
   `seed:questions:reset` to remove them, but it **wipes the whole `questions`
   collection** including any Atlas-only authored questions. Never use reset as a

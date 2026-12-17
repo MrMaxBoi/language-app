@@ -1,8 +1,8 @@
 ---
 status: current
 owner: core
-last_verified: 2026-12-17
-verified_against: 21ca735 + uncommitted working tree (2026-12-17)
+last_verified: 2026-12-18
+verified_against: antigravity/s-row-question-pool (2026-12-18)
 ---
 
 # Roadmap and Curriculum
@@ -102,8 +102,9 @@ Foundations (one chapter, 2–3 built lessons, locked rows shown as UI).
   `70b93d3`, merged with docs at `0653669`; validator passes 3 lessons / 59
   steps). K-row and S-row now follow the Vowels shape; the older docs claiming
   K-row/S-row remain 8-step are stale and deleted.
-- S-row question pool is still old untagged drills (see `QUESTIONS.md`); it has
-  enough questions for readiness but not the v2 layer design.
+- S-row question pool was rebuilt on the v2 layer design in source
+  (`antigravity/s-row-question-pool`, 2026-12-18; see `QUESTIONS.md`), pending
+  owner review and Atlas `seed:questions:reset`.
 - Planned Foundation concepts: 102 (`backend/data/concepts.js`); 60
   concept-tagged questions as of 2026-12-17.
 - Original Foundation questions remain assigned to the original N5 foundation

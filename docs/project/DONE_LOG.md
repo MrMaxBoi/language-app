@@ -1,14 +1,32 @@
 ---
 status: current
 owner: planning
-last_verified: 2026-12-17
-verified_against: PRIORITIES.md working-tree content (superseded)
+last_verified: 2026-12-18
+verified_against: antigravity/s-row-question-pool (2026-12-18)
 ---
 
 # Done Log
 
 _Newest first. Dated history. Append when something is actually done; update
 bounds in `STATE.md` separately. Pre-2026-10-31 history is in git log._
+
+- 2026-12-18 — [Question Bank] Rebuilt the S-row question pool in
+  `backend/data/questions/foundation/hiragana.js` on the v2 layer pattern
+  (`antigravity/s-row-question-pool`). Replaced the 15 old untagged
+  auto-generated S-row drills (and removed the now-unused `createRowQuestions`
+  helpers) with 15 factory-built questions (`createSRowQuestion`,
+  `q_foundations_hiragana_s_row_101-115`): 5 recognition (`4e/1m`, `101` `さ` vs
+  `き` look-alike, romaji in this layer only), 5 production (`2e/2m/1h`, all 5
+  with `audioText`, `110` ear-only), 5 connection (`1e/3m/1h`: `すし`, `そら`,
+  `さけ`, `おおさか`, plus `115` `えき` K-row callback; no romaji, no
+  hidden-meaning inference defects, no re-skin pairs). Lesson mapping preserved
+  (`["lesson-hiragana-recognition", "foundations-hiragana-s-row"]`); bank total
+  stays 406 (`lesson-hiragana-recognition` 50; source `cognitiveType` now 15/15/15
+  tagged, 361 none). Verified: `npm run validate:questions` (406/39),
+  `npm run seed:questions:dry-run` (406 ready), `npm run validate:lesson-content`
+  (3/59), and `buildQuestionFromSource.passthrough.test.js` (5 assertions).
+  **Atlas not seeded** — retiring old S-row drill IDs in Atlas awaits owner
+  approval for `seed:questions:reset`.
 
 - 2026-12-17 — [Repo handoff] Committed the lesson/moment WIP as checkpoint
   `70b93d3` on `feature/intelligent-vowels` (validators pass; S-row untested,
