@@ -2,23 +2,29 @@
 status: current
 owner: planning
 last_verified: 2026-12-17
-verified_against: 21ca735 + uncommitted working tree (2026-12-17)
+verified_against: 0653669 (working tree clean, 2026-12-17)
 ---
 
 # Current State
 
 Snapshot assembled during the repository-first migration (2026-12-17). The old
 `.kiro/priorities/PRIORITIES.md` was last updated 2026-11-20; the working tree
-contains newer uncommitted work described below. **Re-check git and run the
-validators before treating any count as current.**
+now also has the previously uncommitted lesson work committed as a checkpoint
+and merged with the docs migration. **Re-check git and run the validators
+before treating any count as current.**
 
-## Git / working tree at migration time
+## Git state (2026-12-17, handoff done)
 
-- Branch: `feature/intelligent-vowels` (migration work is on
-  `docs/repo-first-context`, created from the same HEAD).
-- HEAD: `21ca735 Priorities: golden-hour moment pattern first; log beginner test 2026-11-12`.
-- Uncommitted WIP (14 modified files, ~1,404 insertions / 435 deletions on top of
-  HEAD) includes:
+- Integration branch: `feature/intelligent-vowels` at `0653669`, pushed to
+  `origin`; working tree clean (apart from gitignored local scaffolding).
+  History includes:
+  - `21ca735` Priorities: golden-hour moment pattern first; log beginner test 2026-11-12
+  - `70b93d3` WIP checkpoint: K-row v3, S-row v2, moment and tracing work
+    (13 files, +1234/−370)
+  - `da25eb5` Docs: consolidate project context into repo-first canonical docs
+  - `0653669` Merge branch `docs/repo-first-context` into `feature/intelligent-vowels`
+- `docs/repo-first-context` at `da25eb5` also pushed to `origin`.
+- The lesson checkpoint includes:
   - Lesson content: `hiraganaVowels.js` (v10), `hiraganaKRow.js` (v3),
     `hiraganaSRow.js` (v2)
   - `backend/scripts/validateLessonContent.js` (callback moment support)
@@ -26,9 +32,10 @@ validators before treating any count as current.**
   - Mobile moment/tracing/lesson UI: `mobile/components/lesson/moment-step.tsx`,
     `mobile/data/kana-tracing.ts`, `mobile/types/learning.ts`,
     `mobile/store/session-store.ts`, lesson screen/detail sheet/map screen
-  - `.kiro/priorities/PRIORITIES.md` (superseded by this doc tree)
-- **Do not mix this migration with that WIP.** Commit only doc files; leave the
-  13 feature files untouched unless the owner asks.
+  - `.kiro/priorities/PRIORITIES.md` split into this doc tree
+- This is a **WIP checkpoint, not release-ready**: S-row is not device-tested,
+  its `すし` moment is a placeholder, and the S-row question pool is still
+  untagged old drills. Do not treat the commit as verification.
 - Last recorded Atlas seed (from the Done log, 2026-11-19): 406 documents after
   `seed:questions:reset`. Atlas was **not** queried during the 2026-12-17 doc
   verification (no DB calls).
@@ -74,13 +81,13 @@ Beta-scope guard: "If this is missing, does the beta stop proving the soul?"
   words without romaji. Recorded honestly as a decision to move on, **not** a
   formal 3-check pass — the rewritten checks were never run. Vowels visual
   structure and content are frozen.
-- **K-row (v3) — built on the Vowels shape, in uncommitted WIP.** Lesson has
+- **K-row (v3) — built on the Vowels shape, committed as checkpoint `70b93d3`.** Lesson has
   focus→trace per kana, sound checks, synthesis words, callback moment `あお`,
   new-word station moment `えき` (no illustration asset yet, picture-free), recap.
   K-row was structurally device-checked by Chan (reported 2026-12-08) with no
   serious technical problems. K-row question pool exists on the v2 pattern
   (5/5/5 layers, station-themed connection questions).
-- **S-row (v2) — built on the same shape, in uncommitted WIP.** Has
+- **S-row (v2) — built on the same shape, committed as checkpoint `70b93d3`.** Has
   focus→trace per kana, `し` special sound, synthesis `すし`/`そら`, callback
   moment `えき` from K-row, and a **placeholder `すし` moment** whose line is
   explicitly not final (needs whole-app moment restructure + fluent-speaker

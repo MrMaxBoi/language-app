@@ -65,8 +65,9 @@ are evidence snapshots, not truth — regenerate them before trusting numbers.
 - **Mobile stack is Expo SDK 58 / React Native 0.88** (see `mobile/package.json`,
   not old README/DESIGN claims of SDK 54). Read the exact versioned docs at
   https://docs.expo.dev/versions/v58.0.0/ before writing mobile code. The
-  untracked `mobile/AGENTS.md` is stale local scaffolding (it says v54); treat
-  this file and `mobile/package.json` as authoritative.
+  untracked/gitignored `mobile/AGENTS.md` is local scaffolding (updated locally
+  to v58; new clones won't have it); treat this file and `mobile/package.json`
+  as authoritative.
 - **No secrets in git.** Never commit `.env`, Atlas URIs, or other credentials.
   `EXPO_PUBLIC_*` values are public config only. Mobile derives the backend host
   from the Expo dev server at runtime; it does not currently read
@@ -114,5 +115,7 @@ Full command/audit reference lives in `QUESTIONS.md` and `README.md`.
   the right `docs/project/` file (or `DECISIONS.md`) and update `last_verified`.
   If it is only in a chat, it does not exist for the next tool.
 - Use a feature branch; push the branch and open a PR; never force-push a
-  protected branch. Current migration branch: `docs/repo-first-context`.
+  protected branch. Current shared integration branch: `feature/intelligent-vowels`
+  (`0653669`, includes the docs migration + lesson WIP); `docs/repo-first-context`
+  has the isolated docs commit (`da25eb5`).
 - Tool roles and the full repository-first workflow are in `WORKFLOW.md`.

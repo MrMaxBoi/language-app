@@ -92,7 +92,10 @@ Lanes are collision-avoidance, not capability limits.
   protected branches without the owner's yes.
 - Keep docs/migration commits separate from uncommitted feature WIP. Stage
   explicit paths; never `git add -A` over someone else's work; never stash or
-  discard WIP. Current migration branch: `docs/repo-first-context`.
+  discard WIP. The migration commit lives on `docs/repo-first-context`
+  (`da25eb5`, pushed) and is merged into the shared integration branch
+  `feature/intelligent-vowels` (`0653669`, pushed). WIP was committed as
+  `70b93d3` before the merge.
 - Before migration or risky restructuring, capture `git status` and branch/HEAD
   in `STATE.md`. Uncommitted feature work stays untouched.
 
@@ -127,8 +130,10 @@ DONE_LOG}.md`.
 
 **Updated:** root `README.md` (links/counts/SDK), `mobile/README.md`.
 
-**Not touched:** the 13 uncommitted feature files including lesson content,
-validator, questions, mobile moment/tracing/session WIP.
+**Not touched by the docs commit:** the 13 feature files including lesson
+content, validator, questions, mobile moment/tracing/session WIP. They were
+later committed as a WIP checkpoint `70b93d3` and merged into
+`feature/intelligent-vowels` (`0653669`), both pushed to origin.
 
 **Acceptance test to run:** give Hermes or Antigravity only the repo (no Kiro
 chats) and ask it to answer basic project questions and make one small doc-driven

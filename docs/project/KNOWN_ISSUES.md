@@ -2,7 +2,7 @@
 status: current
 owner: migration
 last_verified: 2026-12-17
-verified_against: 21ca735 + uncommitted working tree (2026-12-17)
+verified_against: 0653669 (working tree clean, 2026-12-17)
 ---
 
 # Known Issues, Edge Cases and Gotchas
@@ -12,18 +12,18 @@ or when re-verified.
 
 ## Repo / working tree
 
-- **Uncommitted feature WIP:** 14 modified files (~1,404 insertions / 435
-  deletions) sit on `feature/intelligent-vowels` / the migration branch. They
-  include K-row v3, S-row v2, Vowels v10, callback validator, tracing data,
-  moment-step, mobile lesson/sheet/map WIP. They are not committed and S-row is
-  not device-tested. Do not stash/discard; commit only your own files.
+- **Lesson WIP checkpoint:** the 13 feature files are now committed as
+  `70b93d3` on `feature/intelligent-vowels` (merged with docs at `0653669`,
+  pushed to origin). They remain **unverified**: S-row is not device-tested,
+  its `すし` moment is a placeholder, and the S-row question pool is old untagged
+  drills. Do not stash/discard or treat the checkpoint as release-ready.
 - **Old docs deleted in migration:** `docs/*.md` old files, Kiro charters,
   `QUESTION-AUDIT.md`, `VOWELS-MOMENT-CHECKS.md`, `mobile/DESIGN.md`. Recover
   from git history if needed; do not recreate parallel truths.
-- **Stale local scaffolding:** untracked/gitignored `mobile/AGENTS.md` tells
-  agents to read Expo **v54** docs, but `mobile/package.json` is **Expo SDK 58 /
-  RN 0.88** (React 19.3). Trust `package.json`; read the v58 docs. (Updated/can
-  be updated locally; not part of tracked repo.)
+- **Stale local scaffolding:** the untracked/gitignored `mobile/AGENTS.md` was
+  locally updated to point at Expo **v58** docs (matching `mobile/package.json`:
+  Expo SDK 58 / RN 0.88 / React 19.3), but it is not tracked; a fresh clone
+  won't have it. Trust `package.json` and `AGENTS.md`; read the v58 docs.
 - **Mobile README/.env mismatch:** `mobile/services/kokoro-api.ts` derives the
   backend host from the Expo dev server; it does not read
   `EXPO_PUBLIC_API_URL` even though `mobile/.env.example` still lists it.

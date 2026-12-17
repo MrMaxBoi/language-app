@@ -10,6 +10,13 @@ verified_against: PRIORITIES.md working-tree content (superseded)
 _Newest first. Dated history. Append when something is actually done; update
 bounds in `STATE.md` separately. Pre-2026-10-31 history is in git log._
 
+- 2026-12-17 — [Repo handoff] Committed the lesson/moment WIP as checkpoint
+  `70b93d3` on `feature/intelligent-vowels` (validators pass; S-row untested,
+  placeholder `すし` moment, S-row pool untagged), pushed `feature/intelligent-vowels`
+  and `docs/repo-first-context` (`da25eb5`), merged docs into
+  `feature/intelligent-vowels` at `0653669`, and pushed. Working tree clean.
+  Not release-ready; fresh-agent test still pending.
+
 - 2026-12-17 — [Migration] Repository-first context migration: created
   `AGENTS.md` + `docs/project/*`; merged and deleted old `docs/*.md`, Kiro
   charters, `QUESTION-AUDIT.md`, `VOWELS-MOMENT-CHECKS.md`, `mobile/DESIGN.md`;
