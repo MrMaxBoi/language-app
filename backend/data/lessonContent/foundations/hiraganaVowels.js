@@ -58,7 +58,7 @@ const synthesis = ({
 
 export const HIRAGANA_VOWELS_CONTENT = {
   lessonId: "foundations-hiragana-vowels",
-  version: 9,
+  version: 10,
   eyebrow: "HIRAGANA BEGINNINGS",
   title: "Hiragana Vowels",
   description: "Meet the five vowel sounds that appear throughout Japanese.",
@@ -211,20 +211,31 @@ export const HIRAGANA_VOWELS_CONTENT = {
       romanization: "o",
       tracingKey: "hiragana-o",
     }),
-    // Moment 1, one section after うえ was taught, so the learner has to recall it. The sentence
-    // carries the meaning (diglot weave); the Japanese word always ends its line.
+    // Moment 1: a real spoken line with the learned word blanked. The English sets the scene and
+    // never names the answer; the picture carries the meaning, and the two chips are look-alikes,
+    // so the learner reads the kana instead of guessing from English.
     {
       id: "moment-ue",
       type: "moment",
       conceptIds: ["kana.hiragana.u", "kana.hiragana.e"],
       tone: "accent",
-      lines: [
-        { phrases: ["Golden hour.", "The wind tugs Hana's balloon", "from her hand."] },
-        {
-          phrases: ["It drifts higher and higher.", "Hana points"],
-          word: { japanese: "うえ", romanization: "ue", tail: "!" },
-        },
+      illustrationKey: "vowels-ue-above",
+      illustrationAlt: "A red ball floating above a blue block",
+      narration: [
+        "The wind snatches Hana's balloon.",
+        "She spins around, searching.",
+        "Grandma points at the sky.",
       ],
+      spoken: { before: "ほら、", after: "！" },
+      // ほら is unreadable at this point in the course, so it is shown but never tested.
+      gloss: { text: "ほら", romanization: "hora", meaning: "look!" },
+      word: {
+        japanese: "うえ",
+        romanization: "ue",
+        meaning: "up",
+        description: "above Hana — where the balloon went.",
+      },
+      distractor: { japanese: "えう" },
     },
     soundCheck({
       id: "check-a-o",
@@ -244,24 +255,37 @@ export const HIRAGANA_VOWELS_CONTENT = {
         { character: "お", romanization: "o" },
       ],
     }),
-    // Moment 2 closes the same balloon story and the lesson.
+    // Moment 2 closes the story: the balloon is out of sight, and only the sky is left. The
+    // picture carries "blue"; だねえ is the one unreadable tail, so it is glossed.
     {
       id: "moment-ao",
       type: "moment",
       conceptIds: ["kana.hiragana.a", "kana.hiragana.o"],
       tone: "indigo",
-      lines: [
-        { phrases: ["The balloon grows small."] },
-        {
-          phrases: ["Grandma watches it fade", "into the evening"],
-          word: { japanese: "あお", romanization: "ao", tail: "." },
-        },
+      illustrationKey: "vowels-ao-blue",
+      illustrationAlt: "A vivid blue sky with one white cloud",
+      narration: [
+        "The balloon is gone.",
+        "Only the sky is left.",
       ],
+      spoken: { before: "", after: "だねえ。" },
+      gloss: { text: "だねえ", romanization: "danee", meaning: "isn't it" },
+      word: {
+        japanese: "あお",
+        romanization: "ao",
+        meaning: "blue",
+        description: "the colour of the sky it faded into.",
+      },
+      distractor: { japanese: "おあ" },
     },
     {
       id: "recap",
       type: "recap",
       title: "Five sounds, ready to use",
+      replay: [
+        { japanese: "うえ", romanization: "ue", meaning: "up" },
+        { japanese: "あお", romanization: "ao", meaning: "blue" },
+      ],
       items: [
         { character: "あ", romanization: "a" },
         { character: "い", romanization: "i" },

@@ -46,10 +46,20 @@ for (const content of LESSON_CONTENT) {
       }
     }
 
+    // A callback moment deliberately retrieves a word from an EARLIER lesson (spaced retrieval),
+    // so its concepts are out of this lesson's scope by design. Such concepts must still exist and
+    // must NOT count toward this lesson's taught concepts — the callback rehearses, it never teaches.
+    const isCallbackStep = step.type === "moment" && step.callback === true;
     for (const conceptId of step.conceptIds || []) {
-      taughtConceptIds.add(conceptId);
       const concept = conceptsById.get(conceptId);
       if (!concept) errors.push(`${content.lessonId}/${step.id}: unknown concept ${conceptId}`);
+      if (isCallbackStep) {
+        if (concept && lesson && lesson.conceptIds.includes(conceptId)) {
+          errors.push(`${content.lessonId}/${step.id}: callback moment must reference a prior lesson's concept, not one this lesson teaches`);
+        }
+        continue;
+      }
+      taughtConceptIds.add(conceptId);
       if (concept && lesson && !lesson.conceptIds.includes(conceptId)) {
         errors.push(`${content.lessonId}/${step.id}: concept ${conceptId} is outside the lesson scope`);
       }
@@ -128,25 +138,51 @@ for (const content of LESSON_CONTENT) {
     }
 
     if (step.type === "moment") {
-      const lines = step.lines || [];
-      const words = lines.filter((line) => line.word);
-      if (!lines.length || lines.some((line) => !line.phrases?.length || line.phrases.some((phrase) => !phrase))) {
-        errors.push(`${content.lessonId}/${step.id}: moment needs lines of non-empty phrases`);
+      const narration = step.narration || [];
+      const spoken = step.spoken || {};
+      const word = step.word || {};
+      const distractor = step.distractor || {};
+      // Japanese lines carry no Latin letters or digits: romaji must never leak into the card.
+      const noLatin = (value) => typeof value === "string" && value.length > 0 && !/[A-Za-z0-9]/.test(value);
+
+      if (!narration.length || narration.some((line) => !line)) {
+        errors.push(`${content.lessonId}/${step.id}: moment needs non-empty narration lines`);
       }
-      // One Japanese word per moment, so the reveal has a single beat.
-      if (words.length !== 1) {
-        errors.push(`${content.lessonId}/${step.id}: moment needs exactly one Japanese word`);
+      // A blank is what makes the moment interactive, so the line must have room for a word.
+      if (typeof spoken.before !== "string" || typeof spoken.after !== "string" || (!spoken.before && !spoken.after)) {
+        errors.push(`${content.lessonId}/${step.id}: moment needs a spoken line around the blank`);
       }
-      for (const { word } of words) {
-        if (!word.japanese || !word.romanization) {
-          errors.push(`${content.lessonId}/${step.id}: moment word needs japanese and romanization`);
-        }
+      if ((spoken.before && !noLatin(spoken.before)) || (spoken.after && !noLatin(spoken.after))) {
+        errors.push(`${content.lessonId}/${step.id}: moment spoken line must be kana only`);
+      }
+      if (!noLatin(word.japanese) || !word.romanization || !word.meaning || !word.description) {
+        errors.push(`${content.lessonId}/${step.id}: moment word needs japanese, romanization, meaning and description`);
+      }
+      if (!noLatin(distractor.japanese)) {
+        errors.push(`${content.lessonId}/${step.id}: moment distractor needs a kana-only japanese`);
+      }
+      if (distractor.japanese && distractor.japanese === word.japanese) {
+        errors.push(`${content.lessonId}/${step.id}: moment distractor must differ from the word`);
+      }
+      if (step.gloss && (!step.gloss.text || !step.gloss.romanization || !step.gloss.meaning)) {
+        errors.push(`${content.lessonId}/${step.id}: moment gloss needs text, romanization and meaning`);
+      }
+      if (step.illustrationKey && !step.illustrationAlt) {
+        errors.push(`${content.lessonId}/${step.id}: moment illustration needs alt text`);
       }
       if (step.tone && !["accent", "indigo"].includes(step.tone)) {
         errors.push(`${content.lessonId}/${step.id}: moment tone must be accent or indigo`);
       }
       if (!step.conceptIds?.length) {
         errors.push(`${content.lessonId}/${step.id}: moment must reference at least one concept`);
+      }
+    }
+
+    if (step.type === "recap") {
+      for (const item of step.replay || []) {
+        if (!item.japanese || !item.romanization || !item.meaning) {
+          errors.push(`${content.lessonId}/${step.id}: recap replay needs japanese, romanization and meaning`);
+        }
       }
     }
 

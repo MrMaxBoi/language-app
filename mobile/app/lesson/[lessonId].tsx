@@ -496,16 +496,37 @@ function GuidedChoiceStep({
   );
 }
 
-function RecapStep({ step, practice, speakingId, onPlay }: {
+function RecapStep({ step, practice, speakingId, onPlay, onPlayQuote }: {
   step: Extract<LessonContentStep, { type: 'recap' }>;
   practice: LessonContent['practice'];
   speakingId: string | null;
   onPlay: (character: string) => void;
+  onPlayQuote: (japanese: string) => void;
 }) {
   return (
     <View>
       <Text style={styles.stepTitle}>{step.title}</Text>
       {step.body ? <Text style={styles.stepBody}>{step.body}</Text> : null}
+      {step.replay?.length ? (
+        <View style={styles.replayRow}>
+          {step.replay.map((item) => (
+            <Pressable
+              key={item.japanese}
+              accessibilityRole="button"
+              accessibilityLabel={`Hear ${item.japanese}, ${item.romanization}, ${item.meaning}`}
+              disabled={Boolean(speakingId)}
+              onPress={() => onPlayQuote(item.japanese)}
+              style={({ pressed }) => [
+                styles.replayItem,
+                speakingId === `recap-quote-${item.japanese}` && styles.activeReplayItem,
+                pressed && styles.pressed,
+              ]}>
+              <Text style={styles.replayQuote}>「{item.japanese}」</Text>
+              <Text style={styles.replayMeaning}>{item.meaning}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       <View style={styles.recapRow}>
         {step.items.map((item) => (
           <Pressable
@@ -532,7 +553,7 @@ function RecapStep({ step, practice, speakingId, onPlay }: {
 
 export default function LessonScreen() {
   const router = useRouter();
-  const { lessonId } = useLocalSearchParams<{ lessonId: string }>();
+  const { lessonId, preview } = useLocalSearchParams<{ lessonId: string; preview?: string }>();
   const [content, setContent] = useState<LessonContent | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [maxStepReached, setMaxStepReached] = useState(0);
@@ -842,7 +863,9 @@ export default function LessonScreen() {
       return;
     }
 
-    const started = await startLesson(content.lessonId);
+    // __DEV__ preview only: carry the lock bypass into the practice-session start.
+    const allowLocked = __DEV__ && preview === '1';
+    const started = await startLesson(content.lessonId, { allowLocked });
     if (started) router.replace('/session');
     else Alert.alert('Practice could not start', useSessionStore.getState().startError || 'Please try again.');
   };
@@ -1125,7 +1148,9 @@ export default function LessonScreen() {
             <MomentStep
               key={step.id}
               step={step}
-              onPlayWord={(japanese, auto) => playSpeech(`${step.id}-word`, japanese, { haptic: !auto })}
+              illustration={step.illustrationKey ? LESSON_ILLUSTRATIONS[step.illustrationKey] : undefined}
+              onPlayLine={(japanese, auto) => playSpeech(`${step.id}-line`, japanese, { haptic: !auto })}
+              onPlayWord={(japanese) => playSpeech(`${step.id}-word`, japanese)}
             />
           ) : null}
           {step.type === 'recap' ? (
@@ -1134,6 +1159,7 @@ export default function LessonScreen() {
               practice={content.practice}
               speakingId={speakingId}
               onPlay={(character) => playSpeech(`recap-${character}`, character)}
+              onPlayQuote={(japanese) => playSpeech(`recap-quote-${japanese}`, japanese)}
             />
           ) : null}
           </Animated.View>
@@ -1370,6 +1396,11 @@ const styles = StyleSheet.create({
   correctChoice: { borderColor: palette.success, backgroundColor: palette.successSoft },
   incorrectChoice: { borderColor: palette.danger, backgroundColor: palette.accentSoft },
   correctChoiceText: { color: palette.success },
+  replayRow: { flexDirection: 'row', gap: 8, marginTop: 20 },
+  replayItem: { flex: 1, minWidth: 0, alignItems: 'center', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line, borderRadius: 10, paddingVertical: 12 },
+  activeReplayItem: { borderColor: palette.accent, backgroundColor: palette.accentSoft },
+  replayQuote: { color: palette.ink, fontFamily: type.kana, fontSize: 24 },
+  replayMeaning: { color: palette.muted, fontSize: 12, marginTop: 4 },
   recapRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 6, marginTop: 24 },
   recapItem: { flex: 1, minWidth: 0, alignItems: 'center', backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.line, borderRadius: 8, paddingVertical: 12 },
   activeRecapItem: { borderColor: palette.accent, backgroundColor: palette.accentSoft },

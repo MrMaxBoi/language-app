@@ -11,6 +11,8 @@ type Props = {
   isStarting: boolean;
   onClose: () => void;
   onStart: (lesson: RoadmapLesson) => void;
+  /** __DEV__ only: open a locked lesson for content preview, bypassing the roadmap gate. */
+  onPreview?: (lesson: RoadmapLesson) => void;
 };
 
 const statusCopy = (lesson: RoadmapLesson, isCurrent: boolean) => {
@@ -22,7 +24,7 @@ const statusCopy = (lesson: RoadmapLesson, isCurrent: boolean) => {
   return 'Ready when you are';
 };
 
-export function LessonDetailSheet({ lesson, isCurrent, visible, isStarting, onClose, onStart }: Props) {
+export function LessonDetailSheet({ lesson, isCurrent, visible, isStarting, onClose, onStart, onPreview }: Props) {
   if (!lesson) return null;
   const locked = lesson.status === 'locked';
   const unavailable = locked || lesson.status === 'coming_soon';
@@ -101,6 +103,16 @@ export function LessonDetailSheet({ lesson, isCurrent, visible, isStarting, onCl
                       : 'Start lesson'}
             </Text>
           </Pressable>
+
+          {__DEV__ && locked && onPreview ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Preview this lesson without unlocking it (developer only)"
+              onPress={() => onPreview(lesson)}
+              style={({ pressed }) => [styles.previewButton, pressed && styles.pressedButton]}>
+              <Text style={styles.previewButtonText}>Preview (dev) — skip the lock</Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     </Modal>
@@ -137,6 +149,8 @@ const styles = StyleSheet.create({
   metricDivider: { width: 1, height: 36, backgroundColor: palette.line },
   primaryButton: { marginTop: 24, minHeight: 54, borderRadius: 8, backgroundColor: palette.accent, justifyContent: 'center', alignItems: 'center' },
   primaryButtonText: { color: palette.white, fontSize: 16, fontWeight: '800' },
+  previewButton: { marginTop: 10, minHeight: 46, borderRadius: 8, borderWidth: 1, borderStyle: 'dashed', borderColor: palette.muted, justifyContent: 'center', alignItems: 'center' },
+  previewButtonText: { color: palette.muted, fontSize: 14, fontWeight: '700' },
   disabledButton: { backgroundColor: '#E6E0D6' },
   disabledButtonText: { color: palette.muted },
   pressedButton: { opacity: 0.86 },

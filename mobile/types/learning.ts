@@ -249,16 +249,39 @@ export type LessonContentStep =
     }
   | {
       id: string;
-      /** One short English story with a single Japanese word woven in, revealed phrase by phrase. */
+      /**
+       * The golden-hour moment: a short English scene, then one natural spoken Japanese line with
+       * a single blank. The learner picks the kana that fills it. The English sets up the scene but
+       * never names the answer; the picture carries the meaning.
+       */
       type: 'moment';
       conceptIds: string[];
+      /**
+       * A callback moment retrieves a word from an EARLIER lesson (spaced retrieval). Its
+       * conceptIds reference a prior lesson's kana, so it rehearses rather than teaches. Lesson 1
+       * has none; lessons 2+ open with one.
+       */
+      callback?: boolean;
       /** Colour of the Japanese word: terracotta (default) or indigo. */
       tone?: 'accent' | 'indigo';
-      lines: {
-        phrases: string[];
-        /** The Japanese word, always at the end of its line, with optional trailing punctuation. */
-        word?: { japanese: string; romanization: string; tail?: string };
-      }[];
+      illustrationKey?: string;
+      illustrationAlt?: string;
+      /** English narration, revealed one phrase at a time. */
+      narration: string[];
+      /** The spoken line, split around the blank the learner fills. */
+      spoken: { before: string; after: string };
+      /** An unreadable word in the line: shown, never tested. At most one per moment. */
+      gloss?: { text: string; romanization: string; meaning: string };
+      /** The word that fills the blank. */
+      word: {
+        japanese: string;
+        romanization: string;
+        meaning: string;
+        /** One quiet line confirming the meaning once the learner has picked it. */
+        description: string;
+      };
+      /** A look-alike non-word: the right kana in the wrong order. */
+      distractor: { japanese: string };
     }
   | {
       id: string;
@@ -276,6 +299,8 @@ export type LessonContentStep =
       type: 'recap';
       title: string;
       body?: string;
+      /** The lesson's moments, replayed as tappable quotes at the end. */
+      replay?: { japanese: string; romanization: string; meaning: string }[];
       items: { character: string; romanization: string }[];
     };
 

@@ -687,7 +687,9 @@ const questions = [
   }),
 
   // Connection: the rooftop moment and the words the lesson built. No romaji in prompts or options.
-  // Spread: 019 easy, 020 medium, 029 medium, 030 medium, 023 hard.
+  // Spread: 019 easy, 020 medium, 029 medium, 030 medium, 023 medium.
+  // 023 names the meaning outright ("love") instead of asking the learner to infer a feeling;
+  // that removes the old hard rung, so it is medium. The hard rung lives in production (028).
   createVowelQuestion({
     id: "q_foundations_hiragana_vowels_019",
     layer: "connection",
@@ -735,13 +737,13 @@ const questions = [
   createVowelQuestion({
     id: "q_foundations_hiragana_vowels_023",
     layer: "connection",
-    difficulty: "hard",
-    questionText: "Grandma signs Hana's birthday card with one word for what she feels. Which word?",
+    difficulty: "medium",
+    questionText: "Grandma writes the word for love on Hana's birthday card. Which word does she write?",
     correctAnswer: "あい",
     options: ["あお", "いえ", "うえ", "あい"],
     conceptIds: ["kana.hiragana.a", "kana.hiragana.i"],
-    explanation: "あい is love, built from あ and い. あお tempts because it also starts with あ, but it names a colour, not a feeling.",
-    commonMistakes: ["Choosing あお because it also starts with あ"],
+    explanation: "あい is love — あ plus い. あお tempts because it also starts with あ and sits one kana away, but it names a colour, not a feeling. うえ (above) and いえ (house) are real words, but neither is love.",
+    commonMistakes: ["Choosing あお because it shares the first kana"],
   }),
   ...kRowQuestions,
   ...sRowQuestions,

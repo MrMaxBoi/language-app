@@ -45,7 +45,7 @@ type SessionState = {
   markMet: (keys: string[]) => void;
   /** Mark these concepts as asked and add `credit` ink to each (0 for a miss). */
   recordInk: (conceptIds: string[], credit: number) => void;
-  startLesson: (lessonId: string) => Promise<boolean>;
+  startLesson: (lessonId: string, options?: { allowLocked?: boolean }) => Promise<boolean>;
   startDailyReview: () => Promise<boolean>;
   submitAnswer: (questionId: string, userAnswer: string) => Promise<AnswerFeedback>;
   nextQuestion: () => void;
@@ -124,7 +124,10 @@ export const useSessionStore = create<SessionState>((set, get) => {
       }
       return { inkEarned, inkAsked };
     }),
-    startLesson: (lessonId) => start({ lessonId }),
+    // allowLocked is a dev-only preview path: the backend honours it (session.controller.js),
+    // and it defaults false, so production starts are unaffected.
+    startLesson: (lessonId, options) =>
+      start(options?.allowLocked ? { lessonId, allowLocked: true } : { lessonId }),
     startDailyReview: () => start({ mode: 'daily_review' }),
     submitAnswer: async (questionId, userAnswer) => {
       const sessionId = get().sessionId;

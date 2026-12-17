@@ -7,7 +7,9 @@ SVG files in [AnimCJK](https://github.com/parsimonhi/animCJK).
 
 - Copyright: AnimCJK 2016-2026 FM-SH
 - Source files: `svgsJaKana/12354.svg`, `12356.svg`, `12358.svg`, `12360.svg`,
-  and `12362.svg`
+  `12362.svg` (vowels あ い う え お), `12363.svg`, `12365.svg`, `12367.svg`,
+  `12369.svg`, `12371.svg` (K-row か き く け こ), and `12373.svg`, `12375.svg`,
+  `12377.svg`, `12379.svg`, `12381.svg` (S-row さ し す せ そ)
 - License: GNU Lesser General Public License, version 3 or later
 - Local license copy: `ANIMCJK_LGPL.txt`
 

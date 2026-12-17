@@ -87,8 +87,23 @@ export default function MapScreen() {
     }
   };
 
-  const beginDailyReview = async () => {
-    const started = await startDailyReview();
+  // __DEV__ only: open a locked lesson to preview its content, bypassing the roadmap gate.
+  const previewLesson = async (lesson: RoadmapLesson) => {
+    if (lesson.content.hasTeachingContent) {
+      setSelectedLesson(null);
+      router.push({ pathname: '/lesson/[lessonId]', params: { lessonId: lesson.id, preview: '1' } });
+      return;
+    }
+    const started = await startLesson(lesson.id, { allowLocked: true });
+    if (started) {
+      setSelectedLesson(null);
+      router.push('/session');
+    } else {
+      Alert.alert('Preview could not start', useSessionStore.getState().startError || 'Please try again.');
+    }
+  };
+
+  const beginDailyReview = async () => {    const started = await startDailyReview();
     if (started) {
       setReviewPreviewVisible(false);
       router.push('/session');
@@ -194,6 +209,7 @@ export default function MapScreen() {
         isStarting={isStarting}
         onClose={() => setSelectedLesson(null)}
         onStart={beginLesson}
+        onPreview={previewLesson}
       />
       <ReviewPreviewSheet
         review={recommendation.reviewOfDay}
