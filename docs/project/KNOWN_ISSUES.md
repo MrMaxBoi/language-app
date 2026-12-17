@@ -118,8 +118,8 @@ or when re-verified.
 - **Roadmap scope validation:** lesson sessions prefer explicit `lessonIds` over
   skill-scoped fallback; underfilled lessons are `coming_soon` and rejected by
   session start; locked lessons require `allowLocked` (dev preview only). A
-  `__DEV__` "Preview (dev) — skip the lock" path is in uncommitted WIP; never
-  ship it in release builds.
+  `__DEV__` "Preview (dev) — skip the lock" path is in the committed WIP
+  checkpoint `70b93d3`; never ship it in release builds.
 - **Guest-only:** mobile hard-codes `userId: 'guest'`; no auth/profile. `/dashboard`
   permanence vs debug panel still an open decision.
 - **Review tab / honest review** is a placeholder on mobile while backend

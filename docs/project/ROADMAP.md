@@ -98,9 +98,10 @@ Foundations (one chapter, 2–3 built lessons, locked rows shown as UI).
 - Content-ready lessons: **3 of 23** — Vowels, K-row, S-row.
 - Source question counts (verified 2026-12-17): Vowels 15, K-row 15, S-row 15;
   K-row/S-row 15 each all satisfy the minimum of 5.
-- Teaching content: Vowels v10, K-row v3, S-row v2 (uncommitted WIP; validator
-  passes 3 lessons / 59 steps). K-row and S-row now follow the Vowels shape;
-  the older docs claiming K-row/S-row remain 8-step are stale and deleted.
+- Teaching content: Vowels v10, K-row v3, S-row v2 (committed in WIP checkpoint
+  `70b93d3`, merged with docs at `0653669`; validator passes 3 lessons / 59
+  steps). K-row and S-row now follow the Vowels shape; the older docs claiming
+  K-row/S-row remain 8-step are stale and deleted.
 - S-row question pool is still old untagged drills (see `QUESTIONS.md`); it has
   enough questions for readiness but not the v2 layer design.
 - Planned Foundation concepts: 102 (`backend/data/concepts.js`); 60

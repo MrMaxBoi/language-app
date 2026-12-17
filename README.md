@@ -39,8 +39,9 @@ The roadmap constrains adaptation; it does not replace it.
 
 - **Beta path:** Japanese Foundations — 5 units / 23 planned lessons; 3 content-
   ready lessons: **Hiragana Vowels** (content v10, frozen), **K-row** (content
-  v3), **S-row** (content v2). K-row/S-row work is currently uncommitted in the
-  working tree; see `docs/project/STATE.md`.
+  v3), **S-row** (content v2). K-row/S-row work is committed as WIP checkpoint
+  `70b93d3` (merged with docs; not yet device-verified); see
+  `docs/project/STATE.md`.
 - **Lesson content validator:** 3 lessons / 59 steps pass.
 - **Question source:** 406 questions across 39 packs; 362 placed in at least one
   lesson; 60 concept-tagged. Vowels and K-row pools are layer-tagged

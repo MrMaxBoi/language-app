@@ -21,7 +21,10 @@ adaptive Session pipeline.
 | `foundations-hiragana-k-row` | 3 | 19 | Standardised on Vowels shape. Callback moment `あお` + new-word station moment `えき`. No station illustration asset yet (picture-free card). Device-checked structurally by Chan (reported 2026-12-08). |
 | `foundations-hiragana-s-row` | 2 | 19 | Standardised on same shape. Callback moment `えき` + **placeholder `すし` moment** (line not final; needs whole-app moment restructure + fluent-speaker check). Never device-tested. |
 
-All three are uncommitted working-tree changes on top of HEAD `21ca735`.
+All three are committed in WIP checkpoint `70b93d3` on
+`feature/intelligent-vowels` (merged with the docs migration at `0653669`,
+pushed to origin). They are not release-verified yet: S-row is untested on
+device and its `すし` moment is a placeholder.
 `npm run validate:lesson-content` passes: 3 content lessons, 59 validated steps.
 
 ## Standard lesson shape

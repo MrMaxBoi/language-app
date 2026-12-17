@@ -189,9 +189,10 @@ Daily Review keeps its own length rules (`reviewSessionBuilder.service.js`).
   port 5050. It currently does **not** read `EXPO_PUBLIC_API_URL` even though
   `mobile/.env.example` still mentions it; tunnel mode does not work, and after
   switching networks restart Expo with `npx expo start -c`.
-- **Dev preview path:** uncommitted WIP adds a `__DEV__`-only "Preview (dev) —
-  skip the lock" affordance for locked lessons: `startLesson(lessonId,
-  { allowLocked: true })` and `preview=1` route param; compiled out of release.
+- **Dev preview path:** committed WIP checkpoint `70b93d3` adds a `__DEV__`-only
+  "Preview (dev) — skip the lock" affordance for locked lessons:
+  `startLesson(lessonId, { allowLocked: true })` and `preview=1` route param;
+  compiled out of release builds (not device-tested).
 - **Design tokens:** `mobile/constants/kokoro-theme.ts` owns `palette`
   (warm paper canvas `#F7F2E8`, surface `#FFFCF6`, ink `#292620`, muted `#746E65`,
   line `#D8CEC0`, terracotta accent `#B74635`, accentSoft `#F3DED6`, gold
