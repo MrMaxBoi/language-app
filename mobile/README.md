@@ -1,69 +1,67 @@
-# Kokoro Mobile
+# Kokoro Mobile (→ Hakanai)
 
-Kokoro Mobile is the learner-facing Expo application. It consumes the existing Express/MongoDB learning API while the web frontend remains available for engine diagnostics and development tools.
+The learner-facing Expo application. It consumes the Express/MongoDB API while
+the web frontend remains available for engine diagnostics and development tools.
 
-## Current Mobile Slice
+**Project truth lives outside this folder:** read `/AGENTS.md` and
+`/docs/project/INDEX.md` first. Product state, lesson/moment rules, architecture
+and decisions are in `/docs/project/`. This README only covers mobile-specific
+setup and verification.
 
-- Roadmap-first Map home
-- Compact Review of the Day state with a task-weighted roadmap-area preview
-- Interactive completed/current/unlocked/locked lesson nodes
-- Native lesson detail sheet
-- Teaching-before-assessment lessons with character focus, ordered tracing, word context, and recap steps
-- Real roadmap lesson and daily review start actions
-- Native question session with immediate feedback
-- Mobile result screen
-- Map, Review, Progress, and Profile tabs
+## Stack (trust `package.json` / `app.json`)
 
-Review and Progress currently contain product-direction placeholders. The Map, lesson sheet, Session, and Result flows are connected to the backend.
+- Expo SDK **58**, React Native **0.88**, React 19.3, expo-router (typed routes),
+  Zustand, react-native-reanimated, react-native-svg, expo-speech,
+  expo-haptics, expo-image.
+- New Architecture enabled; portrait-only; fixed light warm-paper theme
+  (`constants/kokoro-theme.ts` carries the product tokens; leftover
+  `constants/theme.ts` / `themed-*` files are Expo template residue).
+- Expo Go on the owner's phone has previously lagged the project SDK; verify the
+  installed Expo Go version matches before testing. Expo web is not faithful for
+  haptics/speech/reduce-motion/card layering.
+- Read the exact versioned docs at https://docs.expo.dev/versions/v58.0.0/
+  before writing mobile code. (The untracked local `mobile/AGENTS.md` still says
+  v54 and is stale.)
 
-The Review of the Day focus bar summarizes active ReviewTasks by roadmap area. It explains the intended focus without claiming an exact per-area question allocation.
-Its preview includes a scrollable chapter list, semantic mistake/memory/practice indicators, and skill-level chapter details.
+## Current mobile slice
 
-Hiragana Vowels is the current lesson-component pilot. Its tracing interaction
-uses local ordered stroke validation and haptics; tracing does not create an
-Attempt or change learner mastery. Only the final backend session writes
-learning evidence.
+- Map home with roadmap units/nodes, lesson detail sheet, roadmap selector
+- Review of the Day strip + preview sheet (backend-driven)
+- Teaching-before-assessment lesson player: focus, ordered tracing, synthesis
+  words, interactive golden-hour moments, recap (see
+  `components/lesson/`)
+- Native question session with immediate feedback, extend-on-struggle, Result
+- Tabs: Map, Review, Progress, Profile — Review/Progress/Profile are currently
+  placeholders / product-direction stubs
+- Everything runs as `userId: 'guest'`; no auth or profile selection yet
 
-## Local Setup
+Lesson content is served by the backend (`GET /api/lessons/:lessonId/content`);
+the mobile app is presentation/navigation only and does not write learner state
+from teaching interactions.
 
-Install dependencies from the repository root:
+## Local setup
 
 ```bash
 npm install --prefix mobile
 ```
 
-Copy the example mobile environment file:
-
-```bash
-cp mobile/.env.example mobile/.env.local
-```
-
-From the repository root, `npm run mobile:start` detects the Mac's LAN address
-and passes it to Expo automatically. For a manual override, set
-`EXPO_PUBLIC_API_URL` to an address the device can reach:
-
-```env
-EXPO_PUBLIC_API_URL=http://192.168.1.100:5050
-```
-
-- iOS simulator can normally use `http://127.0.0.1:5050`.
-- Android emulator can normally use `http://10.0.2.2:5050`.
-- A physical phone needs the Mac's LAN IP and both devices on the same network.
-- Never put MongoDB credentials or other secrets in an `EXPO_PUBLIC_` variable.
-
-Start the backend:
-
+Start the backend from the repo root:
 ```bash
 npm run dev
 ```
 
 Start Expo:
-
 ```bash
 npm run mobile:start
 ```
 
-Scan the QR code using Expo Go, or press `i`, `a`, or `w` for the available simulator/web target.
+The API host is derived at runtime from the Expo dev server address on port
+5050 (`services/kokoro-api.ts`): it checks `expoConfig.hostUri`,
+`expoGoConfig.debuggerHost`, `linkingUri` (and `window.location.hostname` on
+web). No `.env` is required for normal LAN use; `EXPO_PUBLIC_API_URL` in
+`.env.example` is stale and not read. Tunnel mode does not work; after switching
+networks restart Expo with `npx expo start -c`. Never put secrets in
+`EXPO_PUBLIC_*` variables.
 
 ## Verification
 
@@ -73,8 +71,9 @@ npm run mobile:typecheck
 cd mobile && npx expo export --platform web
 ```
 
-Expo SDK 54 is intentionally used for immediate Expo Go testing. Its current build-tool dependency tree reports a PostCSS advisory whose automated npm remediation upgrades to SDK 57. Do not run `npm audit fix --force`; move to SDK 57 deliberately when Kokoro adopts development builds.
+## Architecture boundary
 
-## Architecture Boundary
-
-The mobile app owns learner-facing presentation and navigation. The backend remains the source of truth for roadmap progress, recommendations, question selection, attempts, memory, SkillState, ReviewTask, and review completion.
+The mobile app owns learner-facing presentation and navigation. The backend
+remains source of truth for roadmap progress, recommendations, question
+selection, attempts, memory, SkillState, ReviewTask and review completion. See
+`/docs/project/ARCHITECTURE.md` and `/docs/project/LESSONS_AND_MOMENTS.md`.
